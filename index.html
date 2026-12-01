@@ -59,6 +59,12 @@ label{display:grid;gap:3px;font-size:13px;color:var(--mut)}
 #rt .sheet{background:var(--bg);width:100%;max-width:780px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 select{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px;color:inherit;font:inherit}
 @media(min-width:1000px){main{max-width:1100px}#ol{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}#ol .card{margin:0}#ol>p{grid-column:1/-1}}
+
+/* ===== PAGE MODE: the return screen is a standalone page; the app behind is hidden ===== */
+html.pg #app{display:none!important}
+#rt{position:static!important;display:block!important;background:var(--bg)!important;min-height:100vh;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:auto}
+#rt .sheet{max-width:780px!important;max-height:none!important;overflow:visible!important;border-radius:0!important;margin:0 auto;min-height:100vh;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+#rt .top{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -177,6 +183,13 @@ addEventListener('popstate',e=>{const st=e.state||{};let c=0;
 document.addEventListener('click',e=>{if(e.target.closest('[data-act=sbo]'))history.pushState({ov:'sb'},'');else if(e.target.closest('[data-act=sbx]')&&history.state&&history.state.ov)history.back()},true);
 
 boot();
+
+/* ===== PAGE MODE controller (shipping) ===== */
+(function(){const root=document.documentElement;let saved=0;
+ const sync=()=>{const on=OV.some(i=>document.getElementById(i)),was=root.classList.contains('pg');
+  if(on&&!was){saved=window.scrollY||0;root.classList.add('pg');window.scrollTo(0,0)}
+  else if(!on&&was){root.classList.remove('pg');window.scrollTo(0,saved);requestAnimationFrame(()=>window.scrollTo(0,saved))}};
+ new MutationObserver(sync).observe(document.body,{childList:true});sync()})();
 </script>
 </body>
 </html>
