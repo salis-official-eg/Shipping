@@ -600,10 +600,16 @@ function openCashDay(){
     ${usum?`<p class=mut style="margin:0 0 10px">⚠ معاك كمان <b>${M(usum)}</b> من ${u.length} تسليم لسه ما اتأكدش (مستني أو مرفوض) — بيتشال بس لما يتظبط مع السيرفر، مش بالتصفير.</p>`:''}
     <div class=opts>${t.slice().reverse().map(c=>row(c,c.legacy?['من نسخة قديمة','old']:null)).join('')}${u.slice().reverse().map(c=>row(c,c.state==='rejected'?['مرفوض — راجع','rej']:['مستني السيرفر','pen'])).join('')}</div>
     <div class=acts><button class=btn id=cdok>استلمت المتأكد — تصفير</button></div>`,w=>{
-      w.querySelector('#cdok').onclick=()=>{
+      w.querySelector('#cdok').onclick=async()=>{
         if(!confirm('تصفير الكاش المتأكد بس؟ اللي تحت المراجعة هيفضل ظاهر.'))return;
-        let n=0;S.cash.forEach(c=>{if(!c.closed&&(c.state||'confirmed')==='confirmed'&&dayKey(c.at)===dayKey()){c.closed=true;n++}});
-        saveCash();draw();closeSheet();toast('اتصفّر '+n+(u.length?(' — فاضل '+u.length+' تحت المراجعة'):'')+' ✓',0,2800);
+        const btn=w.querySelector('#cdok'),ids=t.map(c=>c.oid);
+        btn.disabled=true;
+        /* التصفير بيتسجل على السيرفر (مين/إمتى/كام/أنهي طلبات) قبل ما يتشال من الجهاز */
+        let res=null;try{res=await db.rpc('ship_cash_close',{t:S.tok,p_orders:ids})}catch(e){}
+        const d=res&&!res.error&&res.data,done=d&&(d.ok||(+d.skipped>0&&!d.ok));
+        if(!done){btn.disabled=false;toast((d&&d.error)||'التصفير ما اتسجلش على السيرفر. اتأكد من النت وجرّب تاني — الكاش لسه ظاهر.',1,5000);return}
+        let n=0;S.cash.forEach(c=>{if(ids.includes(c.oid)&&!c.closed){c.closed=true;n++}});
+        saveCash();draw();closeSheet();toast('اتصفّر '+n+' وانسجل على السيرفر'+(u.length?(' — فاضل '+u.length+' تحت المراجعة'):'')+' ✓',0,3200);
       };
     });
 }
