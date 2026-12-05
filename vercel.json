@@ -13,7 +13,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-k1yXUrdMr9stfinmYkL/SijPJJ4GW7OHNpJW+1P+CCo=' 'sha256-ZZoqt+FMQmgsRJm3v1S797wtGWiTEJC+GNT66c1jIdw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://pkgkyfaeabcaxpoawsso.supabase.co wss://pkgkyfaeabcaxpoawsso.supabase.co; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-k1yXUrdMr9stfinmYkL/SijPJJ4GW7OHNpJW+1P+CCo=' 'sha256-7MUuG5EROrG/PFkXF6m6H9oSdVNiuZ+Y4jFfzoReDT4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://pkgkyfaeabcaxpoawsso.supabase.co wss://pkgkyfaeabcaxpoawsso.supabase.co; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
         },
         {
           "key": "X-Content-Type-Options",
