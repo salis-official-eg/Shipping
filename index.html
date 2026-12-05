@@ -76,7 +76,7 @@ const SB='https://pkgkyfaeabcaxpoawsso.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR
 const db=supabase.createClient(SB,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}),$=s=>document.querySelector(s);
 const x=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const M=n=>Number(n||0).toLocaleString('ar-EG-u-nu-latn')+' ج.م';
-const when=d=>new Date(d).toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',dateStyle:'medium',timeStyle:'short'});
+const when=d=>String(new Date(d).toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',dateStyle:'medium',timeStyle:'short'})).replace(/[\u200e\u200f\u061c]/g,'');
 const oc=id=>'SL-'+String(id).padStart(4,'0');
 const wa=p=>{const d=String(p||'').replace(/\D/g,'');return 'https://wa.me/'+(d[0]=='0'?'2'+d:d)};
 const ST={new:['بانتظار التأكيد','#2563eb'],confirmed:['مؤكد — جاهز للشحن','#d97706'],shipped:['في الشحن','#7c3aed'],delivered:['تم التسليم','#059669'],cancelled:['ملغي','#dc2626']};
