@@ -40,7 +40,8 @@ label{display:grid;gap:3px;font-size:13px;color:var(--mut)}
 .btn.big{flex:1 1 100%;padding:13px 16px;font-size:16px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .pill{border-radius:99px;padding:1px 10px;font-size:12px;color:#fff;white-space:nowrap}
-.code{font-weight:700;letter-spacing:.5px;direction:ltr;display:inline-block;font-family:'Outfit','Cairo',sans-serif}
+.code{font-weight:700;letter-spacing:.5px;direction:ltr;display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.tel{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block;cursor:copy}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .cash{display:flex;justify-content:space-between;align-items:center;background:var(--acc2);border-radius:14px;padding:10px 14px;margin:10px 0}
 .cash b{font:700 22px 'Outfit','Cairo',sans-serif;color:var(--acc)}
@@ -74,8 +75,8 @@ html.pg #app{display:none!important}
 const SB='https://pkgkyfaeabcaxpoawsso.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBrZ2t5ZmFlYWJjYXhwb2F3c3NvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5Nzg1OTgsImV4cCI6MjExMDU1NDU5OH0.rgT2x_dzf6wD4dr89iRYiuV3CY6dPN-L9a4G5JLuy_8';
 const db=supabase.createClient(SB,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}),$=s=>document.querySelector(s);
 const x=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const M=n=>Number(n||0).toLocaleString('ar-EG')+' ج.م';
-const when=d=>new Date(d).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',dateStyle:'medium',timeStyle:'short'});
+const M=n=>Number(n||0).toLocaleString('ar-EG-u-nu-latn')+' ج.م';
+const when=d=>new Date(d).toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',dateStyle:'medium',timeStyle:'short'});
 const oc=id=>'SL-'+String(id).padStart(4,'0');
 const wa=p=>{const d=String(p||'').replace(/\D/g,'');return 'https://wa.me/'+(d[0]=='0'?'2'+d:d)};
 const ST={new:['بانتظار التأكيد','#2563eb'],confirmed:['مؤكد — جاهز للشحن','#d97706'],shipped:['في الشحن','#7c3aed'],delivered:['تم التسليم','#059669'],cancelled:['ملغي','#dc2626']};
