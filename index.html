@@ -339,13 +339,17 @@ function opEvents(op){
   return ev;
 }
 function enqueue(op){op.qid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);op.at=Date.now();op.state='pending';S.queue.push(op);saveQueue();draw();setTimeout(()=>{if(navigator.onLine!==false)flush()},1500)}
+/* انقطاع نت حقيقي بس (مفيش رد من السيرفر أو بوابة 502/503/504). أي رفض تاني من السيرفر بيتعرض ومبيتحطش في طابور */
+const isNet=r=>!!(r&&r.error&&(!r.status||r.status===502||r.status===503||r.status===504||/failed to fetch|networkerror|load failed|^net$/i.test(String(r.error.message||''))));
+const srvMsg=r=>'السيرفر رفض الطلب'+(r&&r.error&&r.error.message?': '+String(r.error.message).slice(0,120):'');
 async function flush(){
   if(!S.queue.length||S.flushing||navigator.onLine===false)return;
   S.flushing=true;let ok=0,bad=0;
   for(const op of S.queue.slice()){
     if(op.state==='rejected')continue;
     let res;try{res=op.type==='status'?await db.rpc('ship_set_status',{t:S.tok,p_id:op.oid,p_to:op.to}):await db.rpc('ship_return',{t:S.tok,p_order:op.oid,p_items:op.items,p_reason:op.reason})}catch(e){res={data:null,error:{message:'net'}}}
-    if(res.error){S.failed=true;S.flushing=false;drawNet();draw();return}
+    if(isNet(res)){S.failed=true;S.flushing=false;drawNet();draw();return}
+    if(res.error&&!res.data)res={data:{error:srvMsg(res)}};
     if(res.data&&res.data.error){
       const cur=S.queue.find(q=>q.qid===op.qid);
       if(cur){cur.state='rejected';cur.err=String(res.data.error);cur.tries=(cur.tries||0)+1}
@@ -653,7 +657,8 @@ async function doStatus(o,to,after,meta){
   S.busy=true;
   let res;try{res=await db.rpc('ship_set_status',{t:S.tok,p_id:o.id,p_to:to})}catch(e){res={data:null,error:{message:'net'}}}
   S.busy=false;
-  if(res.error){S.failed=true;enqueue({type:'status',oid:o.id,to,note:meta.note,amount:meta.amount,attempt:meta.attempt});toast('مفيش نت — التغيير اتحفظ وهيتحول لوحده',0,3600);if(after)after('pending');draw();return true}
+  if(res.error&&!isNet(res)){toast(srvMsg(res),1,5000);return false}
+  if(isNet(res)){S.failed=true;enqueue({type:'status',oid:o.id,to,note:meta.note,amount:meta.amount,attempt:meta.attempt});toast('مفيش نت — التغيير اتحفظ وهيتحول لوحده',0,3600);if(after)after('pending');draw();return true}
   if(res.data&&res.data.error){toast(res.data.error,1,4500);return false}
   if(after)after('confirmed');
   for(const e of opEvents({type:'status',oid:o.id,to,note:meta.note,amount:meta.amount,attempt:meta.attempt}))await sendEvent(e[0],e[1],e[2],e[3],e[4]);
@@ -666,7 +671,8 @@ async function doReturn(o,items,reason){
   S.busy=true;
   let res;try{res=await db.rpc('ship_return',{t:S.tok,p_order:o.id,p_items:items,p_reason:reason})}catch(e){res={data:null,error:{message:'net'}}}
   S.busy=false;
-  if(res.error){S.failed=true;enqueue({type:'return',oid:o.id,items,reason});toast('مفيش نت — المرتجع اتحفظ وهيتحول لوحده',0,3600);draw();return true}
+  if(res.error&&!isNet(res)){toast(srvMsg(res),1,5000);return false}
+  if(isNet(res)){S.failed=true;enqueue({type:'return',oid:o.id,items,reason});toast('مفيش نت — المرتجع اتحفظ وهيتحول لوحده',0,3600);draw();return true}
   if(res.data&&res.data.error){toast(res.data.error,1,4500);return false}
   toast('تم تسجيل المرتجع ✓',0,1800);
   await load(true);return true;
